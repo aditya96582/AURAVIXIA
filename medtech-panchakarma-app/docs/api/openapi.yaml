@@ -1,0 +1,622 @@
+openapi: 3.0.3
+info:
+  title: AyurSutra Care API
+  description: |
+    MedTech Panchakarma System API for personalized therapy management, 
+    vitals monitoring, and AI-powered recommendations.
+    
+    ## Features
+    - User authentication and profile management
+    - Real-time vitals monitoring and anomaly detection
+    - AI-powered therapy recommendations
+    - Booking and scheduling system
+    - Payment processing with Razorpay
+    - WebSocket support for real-time data streaming
+    
+    ## Security
+    - JWT-based authentication
+    - OAuth2 with refresh tokens
+    - Rate limiting and CORS protection
+    - TLS encryption for all endpoints
+    
+  version: 1.0.0
+  contact:
+    name: AyurSutra Care Support
+    email: support@ayursutracare.com
+  license:
+    name: Proprietary
+    
+servers:
+  - url: https://api.ayursutracare.com/v1
+    description: Production server
+  - url: https://staging-api.ayursutracare.com/v1
+    description: Staging server
+  - url: http://localhost:3000
+    description: Development server
+
+security:
+  - BearerAuth: []
+
+paths:
+  # Authentication endpoints
+  /auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: Register new user
+      description: Create a new user account with email verification
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Invalid request data
+        '409':
+          description: User already exists
+
+  /auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: User login
+      description: Authenticate user and return JWT tokens
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Invalid credentials
+
+  /auth/refresh:
+    post:
+      tags:
+        - Authentication
+      summary: Refresh access token
+      description: Get new access token using refresh token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: Token refreshed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+
+  # Vitals endpoints
+  /vitals/ingest:
+    post:
+      tags:
+        - Vitals
+      summary: Ingest vitals data
+      description: Submit real-time vitals data from connected devices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VitalsData'
+      responses:
+        '201':
+          description: Vitals data ingested successfully
+        '400':
+          description: Invalid vitals data
+
+  /vitals/batch:
+    post:
+      tags:
+        - Vitals
+      summary: Batch ingest vitals data
+      description: Submit multiple vitals readings in a single request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/VitalsData'
+      responses:
+        '201':
+          description: Batch vitals data ingested successfully
+
+  /vitals/latest:
+    get:
+      tags:
+        - Vitals
+      summary: Get latest vitals
+      description: Retrieve the most recent vitals reading for the user
+      responses:
+        '200':
+          description: Latest vitals retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VitalsData'
+
+  /vitals/history:
+    get:
+      tags:
+        - Vitals
+      summary: Get vitals history
+      description: Retrieve historical vitals data with filtering options
+      parameters:
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 100
+      responses:
+        '200':
+          description: Vitals history retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/VitalsData'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+
+  # AI Recommendations
+  /ai/recommend:
+    post:
+      tags:
+        - AI Recommendations
+      summary: Get therapy recommendations
+      description: Generate personalized therapy recommendations based on questionnaire
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionnaireRequest'
+      responses:
+        '200':
+          description: Recommendations generated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecommendationResponse'
+
+  # Bookings
+  /bookings:
+    get:
+      tags:
+        - Bookings
+      summary: Get user bookings
+      description: Retrieve all bookings for the authenticated user
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, confirmed, completed, cancelled]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Bookings retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+
+    post:
+      tags:
+        - Bookings
+      summary: Create new booking
+      description: Book a therapy session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBookingRequest'
+      responses:
+        '201':
+          description: Booking created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+
+  # Payments
+  /payments/create-order:
+    post:
+      tags:
+        - Payments
+      summary: Create payment order
+      description: Create Razorpay order for payment processing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+      responses:
+        '201':
+          description: Payment order created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOrder'
+
+  /payments/verify:
+    post:
+      tags:
+        - Payments
+      summary: Verify payment
+      description: Verify payment signature and update booking status
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentVerificationRequest'
+      responses:
+        '200':
+          description: Payment verified successfully
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # Authentication schemas
+    RegisterRequest:
+      type: object
+      required:
+        - email
+        - password
+        - name
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        name:
+          type: string
+        phone:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresIn:
+          type: integer
+
+    TokenResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        expiresIn:
+          type: integer
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        name:
+          type: string
+        phone:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        createdAt:
+          type: string
+          format: date-time
+
+    # Vitals schemas
+    VitalsData:
+      type: object
+      required:
+        - heartRate
+        - spo2
+        - ecgValue
+        - timestamp
+      properties:
+        heartRate:
+          type: integer
+          minimum: 30
+          maximum: 220
+        spo2:
+          type: integer
+          minimum: 70
+          maximum: 100
+        ecgValue:
+          type: number
+          minimum: -5.0
+          maximum: 5.0
+        timestamp:
+          type: string
+          format: date-time
+        deviceId:
+          type: string
+        sequenceNumber:
+          type: integer
+
+    # AI Recommendation schemas
+    QuestionnaireRequest:
+      type: object
+      required:
+        - userId
+        - responses
+      properties:
+        userId:
+          type: string
+        responses:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionnaireResponse'
+        userProfile:
+          type: object
+
+    QuestionnaireResponse:
+      type: object
+      required:
+        - questionId
+        - answer
+      properties:
+        questionId:
+          type: string
+        answer:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+
+    RecommendationResponse:
+      type: object
+      properties:
+        userId:
+          type: string
+        recommendations:
+          type: array
+          items:
+            $ref: '#/components/schemas/TherapyRecommendation'
+        overallConfidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        generatedAt:
+          type: string
+          format: date-time
+
+    TherapyRecommendation:
+      type: object
+      properties:
+        therapyType:
+          type: string
+          enum: [panchakarma, light_therapy, sound_therapy, arvr_therapy]
+        therapyName:
+          type: string
+        intensity:
+          type: integer
+          minimum: 1
+          maximum: 10
+        durationMinutes:
+          type: integer
+        frequencyPerWeek:
+          type: integer
+        confidenceScore:
+          type: number
+          minimum: 0
+          maximum: 1
+        reasoning:
+          type: string
+        contraindications:
+          type: array
+          items:
+            type: string
+
+    # Booking schemas
+    Booking:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        therapyType:
+          type: string
+        therapyName:
+          type: string
+        scheduledDate:
+          type: string
+          format: date-time
+        duration:
+          type: integer
+        status:
+          type: string
+          enum: [pending, confirmed, completed, cancelled]
+        amount:
+          type: number
+        vendorId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateBookingRequest:
+      type: object
+      required:
+        - therapyType
+        - therapyName
+        - scheduledDate
+        - duration
+      properties:
+        therapyType:
+          type: string
+        therapyName:
+          type: string
+        scheduledDate:
+          type: string
+          format: date-time
+        duration:
+          type: integer
+        vendorId:
+          type: string
+        notes:
+          type: string
+
+    # Payment schemas
+    CreateOrderRequest:
+      type: object
+      required:
+        - amount
+        - bookingId
+      properties:
+        amount:
+          type: number
+        bookingId:
+          type: string
+        currency:
+          type: string
+          default: INR
+
+    PaymentOrder:
+      type: object
+      properties:
+        orderId:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        razorpayOrderId:
+          type: string
+
+    PaymentVerificationRequest:
+      type: object
+      required:
+        - razorpayOrderId
+        - razorpayPaymentId
+        - razorpaySignature
+      properties:
+        razorpayOrderId:
+          type: string
+        razorpayPaymentId:
+          type: string
+        razorpaySignature:
+          type: string
+
+    # Common schemas
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+        totalPages:
+          type: integer
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        code:
+          type: integer
+        timestamp:
+          type: string
+          format: date-time
+
+tags:
+  - name: Authentication
+    description: User authentication and authorization
+  - name: Vitals
+    description: Real-time vitals monitoring and data management
+  - name: AI Recommendations
+    description: AI-powered therapy recommendations
+  - name: Bookings
+    description: Therapy booking and scheduling
+  - name: Payments
+    description: Payment processing and wallet management

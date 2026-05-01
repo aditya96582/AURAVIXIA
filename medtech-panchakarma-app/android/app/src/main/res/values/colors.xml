@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Golden Government Theme Colors -->
+    <color name="primary_gold">#FFD700</color>
+    <color name="primary_dark_gold">#B8860B</color>
+    <color name="secondary_blue">#1E3A8A</color>
+    <color name="secondary_light_blue">#3B82F6</color>
+    
+    <color name="background_light">#FFFEF7</color>
+    <color name="background_dark">#1A1A1A</color>
+    <color name="surface_light">#FFFFFF</color>
+    <color name="surface_dark">#2D2D2D</color>
+    
+    <color name="text_primary">#1F2937</color>
+    <color name="text_secondary">#6B7280</color>
+    <color name="text_on_primary">#FFFFFF</color>
+    
+    <color name="success_green">#10B981</color>
+    <color name="warning_orange">#F59E0B</color>
+    <color name="error_red">#EF4444</color>
+    
+    <!-- Vitals Colors -->
+    <color name="heart_rate_red">#DC2626</color>
+    <color name="spo2_blue">#2563EB</color>
+    <color name="ecg_green">#059669</color>
+    
+    <!-- Therapy Colors -->
+    <color name="light_therapy_yellow">#FBBF24</color>
+    <color name="sound_therapy_purple">#8B5CF6</color>
+    <color name="arvr_therapy_cyan">#06B6D4</color>
+</resources>

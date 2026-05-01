@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AyurSutra" parent="Theme.Material3.DayNight">
+        <item name="colorPrimary">@color/primary_gold</item>
+        <item name="colorOnPrimary">@color/text_on_primary</item>
+        <item name="colorPrimaryContainer">@color/primary_dark_gold</item>
+        <item name="colorOnPrimaryContainer">@color/text_on_primary</item>
+        
+        <item name="colorSecondary">@color/secondary_blue</item>
+        <item name="colorOnSecondary">@color/text_on_primary</item>
+        <item name="colorSecondaryContainer">@color/secondary_light_blue</item>
+        <item name="colorOnSecondaryContainer">@color/text_primary</item>
+        
+        <item name="colorTertiary">@color/sound_therapy_purple</item>
+        <item name="colorOnTertiary">@color/text_on_primary</item>
+        
+        <item name="colorBackground">@color/background_light</item>
+        <item name="colorOnBackground">@color/text_primary</item>
+        
+        <item name="colorSurface">@color/surface_light</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        
+        <item name="colorError">@color/error_red</item>
+        <item name="colorOnError">@color/text_on_primary</item>
+        
+        <item name="android:statusBarColor">@color/primary_gold</item>
+        <item name="android:navigationBarColor">@color/background_light</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    
+    <style name="CheckoutTheme" parent="Theme.Material3.DayNight">
+        <item name="colorPrimary">@color/primary_gold</item>
+        <item name="colorOnPrimary">@color/text_on_primary</item>
+        <item name="android:windowBackground">@color/background_light</item>
+    </style>
+</resources>
